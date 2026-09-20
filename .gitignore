@@ -1,3 +1,3 @@
-backend/.env
+backend/server/.env
 *.exe
 ai_engine/myenv
