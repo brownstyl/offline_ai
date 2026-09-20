@@ -1,3 +1,4 @@
-backend/server/.env
+.env
 *.exe
-ai_engine/myenv
+myenv/
+__pycache__/
