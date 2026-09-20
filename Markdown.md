@@ -35,13 +35,7 @@ In production, ngrok is replaced by a real server with a public IP. The Go backe
 
 ```
 OFFLINE_AI/
-└── backend/
-    ├── main.go        — server entry point, routing, environment setup
-    ├── handlers.go    — incoming SMS webhook handler
-    ├── sendsms.go     — SmsSender interface + AfricasTalkingSender implementation
-    ├── .env           — credentials (never committed to git)
-    ├── go.mod         — Go module dependencies
-    └── go.sum         — dependency checksums
+*to be added soon*
 ```
 
 ---
