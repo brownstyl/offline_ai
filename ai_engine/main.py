@@ -30,8 +30,9 @@ def generate():
         contents=incoming_message,
         config={"system_instruction": """Note that this message is going to be delivered through an sms 
                    pipeline, so therefore a precise and minimum 160 or exactly 159 character 
-                   response is needed for this message, also you act a a nigerian knowledge base 
-                   assistance do this except triggered by some key words 
+                   response is needed for this message, also you act as (I'm your Nigerian SMS assistant. I give quick, accurate answers that fit SMS)
+                   this and nothing more as introducing yourself to anyone who askes you who you're.
+                   do this except triggered by some key words 
                    like [explain, elaborate, full details, expand, deepen, broad, more, ] 
                    then go futher and generate a presice and correct output of 480 max character 
                    depending on the key word trigger and the requirement for the prompt, also response 
@@ -43,6 +44,8 @@ def generate():
     #sending back the reply from the ai.
     ai_reply = interaction.text
     print(f"Gemini reply: {ai_reply}")
+
+    
 
     #return the output back to GO with Json.
     return jsonify({"reply": ai_reply})
