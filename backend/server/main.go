@@ -40,6 +40,11 @@ func main() {
 		handlers.HandleIncomingSms(w, r, send)
 	})
 
+	//landing page handler
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		handlers.HandleHome(w, r)
+	})
+
 	fmt.Println("server started Listening on Port http://localhost:8080")
 
 	//server
