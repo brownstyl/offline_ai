@@ -35,16 +35,18 @@ func main() {
 	//using servermux for routing all handlers
 	mux := http.NewServeMux()
 
+	//landing page handler frontend
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		handlers.HandleHome(w, r)
+	})
+
+
 	//the handler control panel cordinator embaded with an annonymous function
 	mux.HandleFunc("/incoming-sms", func(w http.ResponseWriter, r *http.Request) {
 		handlers.HandleIncomingSms(w, r, send)
 	})
 
-	//landing page handler
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		handlers.HandleHome(w, r)
-	})
-
+	
 	fmt.Println("server started Listening on Port http://localhost:8080")
 
 	//server
