@@ -1,3 +1,8 @@
+CREATE TYPE user_status_type AS ENUM(
+    'active',
+    'suspended', 
+    'blocked'
+);
 
 CREATE TABLE users (
     user_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
