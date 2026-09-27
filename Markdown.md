@@ -62,8 +62,8 @@ OFFLINE_AI/
 - Defines `AfricasTalkingSender` struct holding `username`, `apikey`, and `url`
 - `Send` method builds a form-encoded POST body using `url.Values{}`
 - Wraps it with `strings.NewReader` so it satisfies `io.Reader` for `http.NewRequest`
-- Sets required headers: `apiKey`, `Accept: application/json`, `Content-Type: application/x-www-form-urlencoded`
-- Sends the request via `http.Client{}`
+- Sets required headers: `apiKey`, `Accept: ded`
+- Sends the request via `http.Client{}`application/json`, `Content-Type: application/x-www-form-urlenco
 - Reads and logs the response body for debugging
 - Returns descriptive errors for 401 (bad key), 400 (bad request), and other non-2xx statuses
 
@@ -122,14 +122,7 @@ go run .
 # 5. In a separate terminal, start ngrok
 ngrok http 8080
 
-# 6. Copy the ngrok forwarding URL (e.g. https://xxxx.ngrok-free.dev)
-# Paste it into Africa's Talking sandbox:
-# SMS → Callback URLs → Incoming Messages
-# Full URL: https://xxxx.ngrok-free.dev/incoming-sms
 
-# 7. Open the Africa's Talking simulator and send a test message to shortcode 90433
-# Watch your Go terminal — you should see the phone number and message printed
-# The simulator should receive a reply: "Message Received! Ai reply is coming soon..."
 ```
 
 ---
@@ -144,13 +137,5 @@ ngrok http 8080
 - [ ] Replace hardcoded reply string with actual AI-generated response
 
 ---
-
-## Environment Variables Reference
-
-| Variable | Description | Sandbox Value |
-|---|---|---|
-| `AT_USERNAME` | Africa's Talking username | `sandbox` (literal) |
-| `AT_APIKEY` | API key from AT dashboard Settings → API Key | generated per account |
-| `AT_URL` | SMS send endpoint | `https://api.sandbox.africastalking.com/version1/messaging` |
 
 > ⚠️ The sandbox and live environments use **separate API keys**. A sandbox key will always fail against the live URL and vice versa. Always confirm which environment your credentials belong to before debugging auth errors.
