@@ -20,8 +20,9 @@ CREATE TABLE users (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+
 --create uuid automatic
-CREATE EXTENSION IF NOT EXIT pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 --state of conversation/message 
 CREATE TYPE conversation_status_type AS ENUM(
     'queued', 
@@ -54,7 +55,9 @@ CREATE TABLE conversations (
     CONSTRAINT fk_conversation_user_id
         FOREIGN KEY (user_id) REFERENCES users(user_id)
             ON DELETE RESTRICT
-    
-
 );
+
+
+
+
 
