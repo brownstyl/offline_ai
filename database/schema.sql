@@ -17,6 +17,9 @@ CREATE TABLE users (
 
     last_message_at TIMESTAMPTZ DEFAULT NULL, 
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP, 
+
+    -- TODO:
+    -- Add trigger later to auto-update updated_at.
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -36,7 +39,7 @@ CREATE TABLE conversations (
     request_id UUID DEFAULT gen_random_uuid() UNIQUE,
 
     user_id INT NOT NULL, --users(user_id)connection bond.
-    questions TEXT NOT NULL,
+    question TEXT NOT NULL,
     ai_reply TEXT, 
 
     conversation_status conversation_status_type DEFAULT 'queued', 
@@ -57,7 +60,51 @@ CREATE TABLE conversations (
             ON DELETE RESTRICT
 );
 
+CREATE TYPE event_type AS ENUM(
+    'webhook_received',
+    'user_created',
+    'user_found',
+    'queued',
+    'processing_started',
+    'reply_completed',
+    'sms_sent',
+    'cache_hit',
+    'cache_miss'
+);
+
+CREATE TYPE event_status_type AS ENUM(
+    'success',
+    'failed'
+);
+
+CREATE TABLE events (
+    event_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    request_id UUID NOT NULL,
+
+    conversation_id INT NOT NULL,
+
+    event_type event_type NOT NULL,
+    event_status event_status_type DEFAULT 'success',
+
+    messages TEXT,
+
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_event_conversation_id
+        FOREIGN KEY (conversation_id) REFERENCES conversations(conversation_id)
+            ON DELETE RESTRICT
+);
 
 
 
+CREATE TABLE catch (
+    catch_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    normalized_question TEXT NOT NULL UNIQUE,
 
+    catch_reply TEXT NOT NULL, 
+    hit_count INT DEFAULT 0,
+
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP, 
+    last_used_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+
+);
