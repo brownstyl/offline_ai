@@ -1,5 +1,8 @@
 --POSTGRESS DATA BASE MANAGEMENT...
 
+--create uuid automatic
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 CREATE TYPE user_status_type AS ENUM(
     'active',
     'suspended', 
@@ -23,9 +26,6 @@ CREATE TABLE users (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
-
---create uuid automatic
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
 --state of conversation/message 
 CREATE TYPE conversation_status_type AS ENUM(
     'queued', 
@@ -36,7 +36,7 @@ CREATE TYPE conversation_status_type AS ENUM(
 --users conversation table
 CREATE TABLE conversations (
     conversation_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, 
-    request_id UUID DEFAULT gen_random_uuid() UNIQUE,
+    request_id UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE,
 
     user_id INT NOT NULL, --users(user_id)connection bond.
     question TEXT NOT NULL,
@@ -97,11 +97,11 @@ CREATE TABLE events (
 
 
 
-CREATE TABLE catch (
-    catch_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+CREATE TABLE cache (
+    cache_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     normalized_question TEXT NOT NULL UNIQUE,
 
-    catch_reply TEXT NOT NULL, 
+    cache_reply TEXT NOT NULL, 
     hit_count INT DEFAULT 0,
 
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP, 
