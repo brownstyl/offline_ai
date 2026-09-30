@@ -17,5 +17,5 @@ func NewDatabase(cxt context.Context) (*pgxpool.Pool, error) {
 		return nil, fmt.Errorf("DatabaseURL coontains no connection in your environment.")
 	}
 
-
+	pool, err := pgxpool.New()
 }
