@@ -1,9 +1,21 @@
 package repository
 
 import (
-	"os"
 	"context"
+	"fmt"
+	"os"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var DB *pgxpool.Pool
+
+func NewDatabase(cxt context.Context) (*pgxpool.Pool, error) {
+	//get environment variable from /server .env which denote our databse connection with supabase
+	databaseURL := os.Getenv("DATABASE_URL")
+	//check for empty response
+	if databaseURL == "" {
+		return nil, fmt.Errorf("DatabaseURL coontains no connection in your environment.")
+	}
+
+
+}
