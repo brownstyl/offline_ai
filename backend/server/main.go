@@ -25,6 +25,8 @@ func main() {
 	atApiKey := os.Getenv("AT_APIKEY")
 	atUrl := os.Getenv("AT_URL")
 
+	///////=================should be here??? the conection or starting the database
+
 	//define the initial struct against what we have in our credential.
 	send := &services.AfricasTalkingSender{
 		Username: atUsername,
