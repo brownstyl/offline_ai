@@ -8,14 +8,26 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-
-func NewDatabase(cxt context.Context) (*pgxpool.Pool, error) {
+func NewDatabase(ctx context.Context) (*pgxpool.Pool, error) {
 	//get environment variable from /server .env which denote our databse connection with supabase
 	databaseURL := os.Getenv("DATABASE_URL")
+
 	//check for empty response
 	if databaseURL == "" {
-		return nil, fmt.Errorf("DatabaseURL coontains no connection in your environment.")
+		return nil, fmt.Errorf("DatabaseURL is not set in the environment.")
 	}
 
-	pool, err := pgxpool.New()
+	//create the connection pool
+	pool, err := pgxpool.New(ctx, databaseURL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to establish a new pool request: %w", err)
+	}
+
+	//ensure the connection inside the pool are still active and valid
+	if err := pool.Ping(ctx); err != nil {
+		//close the pool if an error ever occured,
+		pool.Close()
+		return nil, fmt.Errorf("Database ping failed!: %w", err)
+	}
+	return pool, nil
 }
