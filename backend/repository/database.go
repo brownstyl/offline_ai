@@ -12,7 +12,7 @@ func NewDatabase(ctx context.Context) (*pgxpool.Pool, error) {
 	//get environment variable from /server .env which denote our databse connection with supabase
 	databaseURL := os.Getenv("DATABASE_URL")
 
-	//check for empty response
+	//check for empty response that was loaded from the environment
 	if databaseURL == "" {
 		return nil, fmt.Errorf("DatabaseURL is not set in the environment.")
 	}
