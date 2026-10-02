@@ -5,9 +5,11 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"context"
 
 	"offline_ai/backend/handlers" //import functions from handler (for handleFunc)
 	"offline_ai/backend/services" //import functions from service (sendSms)
+	"offline_ai/backend/repository" //database connection ring
 
 	"github.com/joho/godotenv" //.env
 )
@@ -26,6 +28,17 @@ func main() {
 	atUrl := os.Getenv("AT_URL")
 
 	///////=================should be here??? the conection or starting the database
+	ctx := context.Background()
+
+	pool, err := repository.NewDatabase(ctx)
+
+	if err != nil {
+		fmt.Printf("failed to connect to database! please  check %v", err)
+	}
+	
+
+
+
 
 	//define the initial struct against what we have in our credential.
 	send := &services.AfricasTalkingSender{
