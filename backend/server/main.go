@@ -36,6 +36,7 @@ func main() {
 		fmt.Printf("failed to connect to database! please  check %v", err)
 	}
 	
+	
 
 
 
@@ -65,7 +66,7 @@ func main() {
 	fmt.Println("server started Listening on Port http://localhost:8080")
 
 	//server
-	err := http.ListenAndServe(":8080", mux)
+	err = http.ListenAndServe(":8080", mux)
 	if err != nil {
 		fmt.Println("An error occured and the server couldn't respond...")
 		return
