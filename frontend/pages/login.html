@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>admin dashboard login</title>
+    <link rel="stylesheet" href="../css/global.css">
+</head>
+<body>
+    <div class="login-container">
+        <h1>NexusSms</h1>
+        <p>Admin dashboard</p>
+
+        <form action="/submit" id="login-form" method="post">
+
+            <label for="email">Email</label>
+            <input type="email"id="email" placeholder="Enter your email"required>
+
+            <br>
+            <br>
+
+              <div class="password-container"> 
+
+                <label for="password">Password</label> 
+                <input type="password" id="password" placeholder="Enter your password" required > 
+                <button type="button" id="togglePassword">👁️</button>  
+            </div>
+
+            <a href="#" id="forgot-password">Forgot password?</a>
+
+
+            <p id="login-message"></p>
+
+            
+            <button type="submit">Login</button>
+
+
+        </form>
+
+        
+
+    </div>
+
+    <script src="../js/auth.js"></script>
+    
+</body>
+</html>
