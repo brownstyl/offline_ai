@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"context"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -25,11 +27,9 @@ func NewUserDatabase(pool *pgxpool.Pool)  *UserRepository {
 	}
 }
 
-func (r *User)  FindByPhone(phone string) {
-	SELECT (
-		r.PhoneNumber,
-		WHERE users 
-	)
+func (r *UserRepository)  FindByPhone(ctx context.Context) (*User, error){
+	
+
 }
 
 
