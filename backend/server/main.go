@@ -36,7 +36,10 @@ func main() {
 		fmt.Printf("failed to connect to database! please  check %v", err)
 	}
 	
-	
+	//create user and innject the pool to it
+	userRepo := repository.NewUserDatabase(pool)
+
+
 
 
 
