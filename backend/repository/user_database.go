@@ -28,8 +28,18 @@ func NewUserDatabase(pool *pgxpool.Pool)  *UserRepository {
 }
 
 func (r *UserRepository)  FindByPhone(ctx context.Context) (*User, error){
-	
+	user := &User{}
 
+	query := `
+		SELECT
+		user_id,
+		phone_number,
+		free_messages_used,
+		messages_today,
+		user_status
+		FROM users
+		WHERE phone_number = $1
+	`
 }
 
 
