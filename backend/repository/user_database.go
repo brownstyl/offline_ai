@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -51,7 +52,10 @@ func (r *UserRepository)  FindByPhone(ctx context.Context, PhoneNumber string) (
 		&user.UserStatus,
 	)
 
-
+	if err != nil {
+		return nil, fmt.Errorf("failed to find or create user %w", err)
+	}
+	return user, nil 
 }
 
 
