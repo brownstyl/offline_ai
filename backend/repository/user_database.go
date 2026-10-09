@@ -28,21 +28,19 @@ func NewUserDatabase(pool *pgxpool.Pool)  *UserRepository {
 	}
 }
 
-func (r *UserRepository)  FindByPhone(ctx context.Context, PhoneNumber string) (*User, error){
+func (r *UserRepository)  FindByPhone(ctx context.Context, phoneNumber string) (*User, error){
 	user := &User{}
 
 	query := `
-		SELECT
-		user_id,
-		phone_number,
-		free_messages_used,
-		messages_today,
-		user_status
-		FROM users
-		WHERE phone_number = $1
+		INSERT INTO users (phone_number)
+		VALUES ($1)
+		ON CONFLICT (phone_number)
+		DO UPDATE SET
+			messages_today = user.messages_today + 1,
+			last_message_at = CURRENT_TIMESTAMP
 	`
 
-	row := r.pool.QueryRow(ctx, query, PhoneNumber)
+	row := r.pool.QueryRow(ctx, query, phoneNumber)
 
 	err := row.Scan(
 		&user.UserId,
@@ -55,6 +53,7 @@ func (r *UserRepository)  FindByPhone(ctx context.Context, PhoneNumber string) (
 	if err != nil {
 		return nil, fmt.Errorf("failed to find or create user %w", err)
 	}
+	
 	return user, nil 
 }
 
