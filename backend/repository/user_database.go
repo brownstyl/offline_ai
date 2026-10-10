@@ -55,7 +55,6 @@ func (r *UserRepository)  FindByPhone(ctx context.Context, phoneNumber string) (
 	if err != nil {
 		return nil, fmt.Errorf("failed to find or create user %w", err)
 	}
-	
 	return user, nil 
 }
 
