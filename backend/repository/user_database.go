@@ -28,6 +28,7 @@ func NewUserDatabase(pool *pgxpool.Pool)  *UserRepository {
 	}
 }
 
+//implimentation of the FindByPhone method to find or create a user by phone number.
 func (r *UserRepository)  FindByPhone(ctx context.Context, phoneNumber string) (*User, error){
 	user := &User{}
 
@@ -50,6 +51,7 @@ func (r *UserRepository)  FindByPhone(ctx context.Context, phoneNumber string) (
 		&user.UserStatus,
 	)
 
+	//log error if user not found or created.
 	if err != nil {
 		return nil, fmt.Errorf("failed to find or create user %w", err)
 	}
