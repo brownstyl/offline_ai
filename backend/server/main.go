@@ -34,6 +34,7 @@ func main() {
 
 	if err != nil {
 		fmt.Printf("failed to connect to database! please  check %v", err)
+		return 
 	}
 	
 	//create user and innject the pool to it
