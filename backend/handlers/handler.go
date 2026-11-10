@@ -4,10 +4,11 @@ import (
 	"fmt"
 	"net/http"
 	"offline_ai/backend/ai_handler"
+	"offline_ai/backend/repository"
 	"offline_ai/backend/services"
 )
 
-func HandleIncomingSms(w http.ResponseWriter, r *http.Request, sender services.SmsSender) {
+func HandleIncomingSms(w http.ResponseWriter, r *http.Request, sender services.SmsSender, userRepo *repository.UserRepository) {
 	//set constraints for routing
 	if r.Method != http.MethodPost {
 		//log errors if constraints are violated or not met
