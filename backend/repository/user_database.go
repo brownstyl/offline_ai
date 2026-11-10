@@ -37,9 +37,9 @@ func (r *UserRepository) FindOrCreate(ctx context.Context, phoneNumber string) (
 		VALUES ($1)
 		ON CONFLICT (phone_number)
 		DO UPDATE SET 
-		    message_today = users.message_today + 1
-			last_message_date = CURRENT_DATE
-			RETURNING user_id, phone_number, free_messages_used, message_today, user_status
+		    messages_today = users.messages_today + 1,
+			last_message_at = CURRENT_TIMESTAMP
+			RETURNING user_id, phone_number, free_messages_used, messages_today, user_status
 	`
 	//Execute the query and scan the result into the user struct
 	row := r.pool.QueryRow(ctx, query, phoneNumber)
