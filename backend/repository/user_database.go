@@ -2,10 +2,8 @@ package repository
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -55,10 +53,8 @@ func (r *UserRepository) FindOrCreate(ctx context.Context, phoneNumber string) (
 	)
 
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, errors.New("user not found")
-		}
-		return nil, fmt.Errorf("error scanning user row: %w", err)
+		return nil, fmt.Errorf("user not found: %w", err)
 	}
+
 	return user, nil
 }
