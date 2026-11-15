@@ -10,15 +10,18 @@ The AI engine is the Python service that connects the Go SMS backend to Gemini:
   expected format, and sends the message to Gemini using the Google GenAI
   client.
 - The prompt is designed for SMS: short, direct replies by default and longer
-  replies (up to 480 characters) when the user asks for more detail.
+  replies (up to 480 characters) when the user asks for more detail. These are
+  prompt instructions; the endpoint does not independently enforce a reply
+  length.
 - The Gemini API key is read from the environment, with `python-dotenv` loading
   local `.env` settings during development.
 - Errors are returned to the caller with useful HTTP status codes: invalid
   requests receive `400`, Gemini API errors receive `503`, and unexpected
   failures receive `500`.
 
-The current dependency list is in `requirements.txt`. This gives the team a
-record of the packages and versions the engine needs.
+The Go client in `backend/ai_handler/ai_client.go` posts a JSON `message` to
+`http://localhost:5000/generate` and reads the `reply` field from the JSON
+response. This keeps the integration contract small and explicit.
 
 ## Why we chose uv instead of using pip directly
 
@@ -41,10 +44,31 @@ repeat across machines:
 The goal is not to change how the AI engine behaves or replace Python. It is to
 make managing the Python environment more predictable and less time-consuming.
 
-## Migration status
+## Current environment setup
 
-This log records the reason for choosing uv. In the current checkout,
-`requirements.txt` and the existing local `myenv` are still present; there is
-not yet a `pyproject.toml` or `uv.lock`. The uv-based project setup and lockfile
-should be added as a separate migration step before treating the engine as
-fully migrated.
+The migration to uv is complete. `pyproject.toml` declares the project,
+Python `3.14+` requirement, and pinned dependencies; `uv.lock` records the
+resolved dependency graph. The old `requirements.txt` has been removed.
+
+From the `ai_engine` directory, install the locked dependencies and run the
+service with:
+
+```powershell
+uv sync --locked
+uv run python main.py
+```
+
+Set `GEMINI_API_KEY` in the environment (or in a local `.env` file) before
+starting the service. Keep credentials out of commits.
+
+## Development process
+
+The recent work followed small, reviewable steps: record the move to uv,
+declare dependencies in `pyproject.toml`, generate and check in `uv.lock`,
+then remove the superseded `requirements.txt`. Earlier engine changes completed
+the Go-to-Python request path, refined the SMS-oriented prompt, and added
+responses for invalid input and service errors.
+
+For future changes, keep the Python dependency declaration and lockfile in
+sync, check the Go/Python JSON contract when changing the endpoint, and verify
+the service starts and handles both valid and invalid requests before merging.
