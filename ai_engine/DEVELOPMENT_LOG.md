@@ -61,6 +61,39 @@ uv run python main.py
 Set `GEMINI_API_KEY` in the environment (or in a local `.env` file) before
 starting the service. Keep credentials out of commits.
 
+## Plan for production serving
+
+The current `app.run(port=5000, debug=True)` call starts Flask's development
+server. It is intended for local development, not as the production server.
+We plan to keep Flask and replace that production startup path with Waitress, a
+production WSGI server that works on Windows as well as other platforms. This
+does not require changing the `POST /generate` route or the JSON contract used
+by the Go backend.
+
+Implementation steps:
+
+1. Add a pinned Waitress dependency to `pyproject.toml` and update `uv.lock`.
+2. Keep `app.run` available only for local development, with debug mode off by
+   default; production must not start through `app.run`.
+3. Start the production service from the `ai_engine` directory with:
+
+   ```powershell
+   uv run waitress-serve --host=127.0.0.1 --port=5000 main:app
+   ```
+
+   `main:app` refers to the Flask `app` object in `main.py`. Binding to
+   `127.0.0.1` keeps the service local to the same machine as the Go backend.
+   If deployment later requires access from other machines or containers, the
+   bind address and network/firewall configuration must be reviewed explicitly.
+4. Verify that the service starts, that valid and invalid `POST /generate`
+   requests retain their existing response formats and status codes, and that
+   the Go backend can still reach it at `http://localhost:5000/generate`.
+5. Keep `GEMINI_API_KEY` in the runtime environment (or a local, uncommitted
+   `.env` file). Do not enable Flask debug mode in production.
+
+This is a plan only; the application and dependency files have not yet been
+changed.
+
 ## Development process
 
 The recent work followed small, reviewable steps: record the move to uv,
@@ -72,3 +105,4 @@ responses for invalid input and service errors.
 For future changes, keep the Python dependency declaration and lockfile in
 sync, check the Go/Python JSON contract when changing the endpoint, and verify
 the service starts and handles both valid and invalid requests before merging.
+
