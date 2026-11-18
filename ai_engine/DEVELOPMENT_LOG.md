@@ -65,20 +65,21 @@ starting the service. Keep credentials out of commits.
 
 The current `app.run(port=5000, debug=True)` call starts Flask's development
 server. It is intended for local development, not as the production server.
-We plan to keep Flask and replace that production startup path with Waitress, a
-production WSGI server that works on Windows as well as other platforms. This
-does not require changing the `POST /generate` route or the JSON contract used
-by the Go backend.
+We will keep Flask and serve it with Gunicorn, a production WSGI HTTP server.
+FastAPI is not used by the AI engine and is not being added. This does not
+require changing the `POST /generate` route or the JSON contract used by the
+Go backend.
 
 Implementation steps:
 
-1. Add a pinned Waitress dependency to `pyproject.toml` and update `uv.lock`.
+1. Keep the Gunicorn dependency in `pyproject.toml` and the resolved version in
+   `uv.lock`.
 2. Keep `app.run` available only for local development, with debug mode off by
    default; production must not start through `app.run`.
 3. Start the production service from the `ai_engine` directory with:
 
    ```powershell
-   uv run waitress-serve --host=127.0.0.1 --port=5000 main:app
+   uv run gunicorn --bind 127.0.0.1:5000 main:app
    ```
 
    `main:app` refers to the Flask `app` object in `main.py`. Binding to
