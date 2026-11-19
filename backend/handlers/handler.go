@@ -19,6 +19,13 @@ func HandleIncomingSms(w http.ResponseWriter, r *http.Request, sender services.S
 	phone_number := r.FormValue("from")
 	message_content := r.FormValue("text")
 
+	user, err := userRepo.FindOrCreate(r.Context(), phone_number)
+	if err != nil {
+		fmt.Printf("An error occured while processing your request to the database, please retry %v", err)
+		return	
+	}
+
+
 	//calling generate function to handle us our generated text.
 	aiReply, aiErr := ai_handler.CallPythonAi(message_content)
 	if aiErr != nil {
@@ -27,7 +34,7 @@ func HandleIncomingSms(w http.ResponseWriter, r *http.Request, sender services.S
 	}
 
 	//send outgoing message/response back to the users.
-	err := sender.Send(phone_number, aiReply)
+	err = sender.Send(phone_number, aiReply)
 	if err != nil {
 		fmt.Println("Oops! Failed to send Message!!", err)
 	}
