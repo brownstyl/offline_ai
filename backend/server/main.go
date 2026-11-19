@@ -63,7 +63,7 @@ func main() {
 
 	//the handler control panel cordinator embaded with an annonymous function
 	mux.HandleFunc("/incoming-sms", func(w http.ResponseWriter, r *http.Request) {
-		handlers.HandleIncomingSms(w, r, send, userRepo )
+		handlers.HandleIncomingSms(w, r, send, userRepo)
 	})
 
 
