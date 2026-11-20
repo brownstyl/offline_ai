@@ -22,9 +22,10 @@ func HandleIncomingSms(w http.ResponseWriter, r *http.Request, sender services.S
 	user, err := userRepo.FindOrCreate(r.Context(), phone_number)
 	if err != nil {
 		fmt.Printf("An error occured while processing your request to the database, please retry %v", err)
-		return	
+		return
 	}
-
+	//log the user id for debugging purposes
+	fmt.Println("Found/created user with ID:", user.UserId)
 
 	//calling generate function to handle us our generated text.
 	aiReply, aiErr := ai_handler.CallPythonAi(message_content)
