@@ -2,9 +2,9 @@
 
 ## What This Project Is
 
-SMS-Query is an offline AI search engine accessible via SMS. A user on any phone smartphone or feature phone sends a plain text message to a dedicated number. They need **zero internet data** to do this. Our backend receives that message, passes it to an AI engine, and sends a reply back as SMS. The user never touches the internet.
+SMS-Query is an offline AI search engine accessible via SMS. A user on a smartphone or feature phone sends a plain text message to a dedicated number. They need **zero internet data** to do this. Our backend receives that message, passes it to an AI engine, and sends a reply back as SMS. The user never touches the internet.
 
-The backend is built in **Go**. The AI processing layer will be built in **Python**. The admin dashboard (showing live query logs) is built in **HTML/CSS/JS** by a separate team pair.
+The backend is built in **Go**. The AI processing layer is built in **Python**. The admin dashboard (showing live query logs) is built in **HTML/CSS/JS** by a separate team pair.
 
 ---
 
@@ -27,7 +27,7 @@ The backend is built in **Go**. The AI processing layer will be built in **Pytho
 [Reply delivered back to user's phone]
 ```
 
-In production, ngrok is replaced by a real server with a public IP. The Go backend and the gateway are the only parts that need internet the end user never does.
+In production, ngrok is replaced by a real server with a public IP. The Go backend and the gateway are the only parts that need internet; the end user never does.
 
 ---
 
@@ -35,14 +35,18 @@ In production, ngrok is replaced by a real server with a public IP. The Go backe
 
 ```
 OFFLINE_AI/
-*to be added soon*
+├── backend/
+├── ai_engine/
+├── frontend/
+├── database/
+└── go.mod
 ```
 
 ---
 
 ## What Each File Does
 
-### `main.go`
+### `backend/server/main.go`
 - Loads `.env` credentials using `godotenv.Load()` must run before anything else
 - Reads `AT_USERNAME`, `AT_APIKEY`, `AT_URL` from environment via `os.Getenv`
 - Creates an `AfricasTalkingSender` struct with those credentials
@@ -50,21 +54,20 @@ OFFLINE_AI/
 - Uses a **closure** to inject the sender into the handler without changing the handler's signature
 - Starts the HTTP server on `:8080`
 
-### `handlers.go`
+### `backend/handlers/handler.go`
 - `HandleIncomingSms` receives the incoming webhook POST from Africa's Talking
 - Guards against non-POST requests with an early return
 - Extracts `from` (sender phone number) and `text` (message body) using `r.FormValue()`
 - Calls `sender.Send()` to dispatch the reply — it only knows about the `SmsSender` interface, not Africa's Talking specifically
 - Logs received data to terminal
 
-### `sendsms.go`
+### `backend/services/sendsms.go`
 - Defines the `SmsSender` interface with one method: `Send(to, message string) error`
 - Defines `AfricasTalkingSender` struct holding `username`, `apikey`, and `url`
 - `Send` method builds a form-encoded POST body using `url.Values{}`
 - Wraps it with `strings.NewReader` so it satisfies `io.Reader` for `http.NewRequest`
-- Sets required headers: `apiKey`, `Accept: ded`
-- Sends the request via `http.Client{}`application/json`, `Content-Type: application/x-www-form-urlenco
-- Reads and logs the response body for debugging
+- Sets the required headers: `apiKey`, `Accept: application/json`, and `Content-Type: application/x-www-form-urlencoded`
+- Sends the request via `http.Client{}`
 - Returns descriptive errors for 401 (bad key), 400 (bad request), and other non-2xx statuses
 
 ### `.env`
@@ -121,20 +124,16 @@ go run .
 
 # 5. In a separate terminal, start ngrok
 ngrok http 8080
-
-
 ```
 
 ---
 
 ## What's Next
 
-- [ ] Fix the 201 status check in `sendsms.go` so it doesn't log a false error on success
-- [ ] Remove the debug `io.ReadAll` response body log from `sendsms.go` (or move it behind a debug flag)
-- [ ] Wire up the Python AI engine — Go calls Python, Python queries the AI API, returns answer text
-- [ ] Add a database layer to log every incoming message and outgoing reply (needed for the admin dashboard)
+- [x] Wire up the Python AI engine — Go calls Python, Python queries the AI API, returns answer text
+- [ ] Extend the database layer to log every incoming message and outgoing reply (needed for the admin dashboard)
 - [ ] Build the `/api/logs` endpoint that the frontend admin dashboard polls
-- [ ] Replace hardcoded reply string with actual AI-generated response
+- [x] Replace hardcoded reply string with actual AI-generated response
 
 ---
 
