@@ -92,8 +92,8 @@ Implementation steps:
 5. Keep `GEMINI_API_KEY` in the runtime environment (or a local, uncommitted
    `.env` file). Do not enable Flask debug mode in production.
 
-This is a plan only; the application and dependency files have not yet been
-changed.
+This is a plan only. The Gunicorn dependency has been declared, but production
+serving and the default `app.run` behavior have not yet been changed.
 
 ## Development process
 
