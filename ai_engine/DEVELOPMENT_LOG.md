@@ -107,3 +107,13 @@ For future changes, keep the Python dependency declaration and lockfile in
 sync, check the Go/Python JSON contract when changing the endpoint, and verify
 the service starts and handles both valid and invalid requests before merging.
 
+## Verification checklist
+
+Before every merge, confirm that:
+
+- `uv sync --locked` succeeds from `ai_engine/`.
+- `uv run python main.py` starts the local Flask service.
+- A valid `POST /generate` request returns the expected JSON `reply` field.
+- Invalid input and upstream Gemini failures keep their documented status codes.
+- The Go backend can reach the engine and the conversation database updates
+  correctly.

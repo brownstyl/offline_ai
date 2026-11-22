@@ -135,6 +135,12 @@ ngrok http 8080
 - [ ] Build the `/api/logs` endpoint that the frontend admin dashboard polls
 - [x] Replace hardcoded reply string with actual AI-generated response
 
+## Recent Project Notes
+
+- The conversation database work is being developed on the `feat/conversation-database` branch.
+- Documentation should identify the active integration contract and environment requirements instead of only listing implementation steps.
+- Before merging, verify the SMS request path end to end: webhook input, AI response, database update, and SMS delivery.
+
 ---
 
 > ⚠️ The sandbox and live environments use **separate API keys**. A sandbox key will always fail against the live URL and vice versa. Always confirm which environment your credentials belong to before debugging auth errors.
