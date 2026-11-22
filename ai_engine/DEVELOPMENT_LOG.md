@@ -117,3 +117,4 @@ Before every merge, confirm that:
 - Invalid input and upstream Gemini failures keep their documented status codes.
 - The Go backend can reach the engine and the conversation database updates
   correctly.
+
