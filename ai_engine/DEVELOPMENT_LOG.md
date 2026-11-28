@@ -21,7 +21,23 @@ The AI engine is the Python service that connects the Go SMS backend to Gemini:
 
 The Go client in `backend/ai_handler/ai_client.go` posts a JSON `message` to
 `http://localhost:5000/generate` and reads the `reply` field from the JSON
-response. This keeps the integration contract small and explicit.
+response. The response contract is `{"status": "...", "reply": "..."}`. The
+client currently decodes the reply without checking the HTTP status code, so
+service error replies are not distinguished from successful replies by the Go
+caller.
+
+## Current integration status
+
+- The Go handler calls the AI service after finding or creating the sender in
+  PostgreSQL, then sends the returned reply through Africa's Talking.
+- The conversation schema and repository are present, but the handler does not
+  yet save questions and replies. The dashboard logs endpoint is also not
+  implemented.
+- The prompt requests concise default replies and expanded replies of up to
+  480 characters when asked. The service does not validate or truncate the
+  generated text to enforce an SMS character limit.
+- The backend and AI engine run as separate local services. The Go client
+  expects the AI engine at `http://localhost:5000/generate`.
 
 ## Why we chose uv instead of using pip directly
 
@@ -61,21 +77,21 @@ uv run python main.py
 Set `GEMINI_API_KEY` in the environment (or in a local `.env` file) before
 starting the service. Keep credentials out of commits.
 
-## Plan for production serving
+## Production serving
 
 The current `app.run(port=5000, debug=True)` call starts Flask's development
-server. It is intended for local development, not as the production server.
-We will keep Flask and serve it with Gunicorn, a production WSGI HTTP server.
-FastAPI is not used by the AI engine and is not being added. This does not
-require changing the `POST /generate` route or the JSON contract used by the
-Go backend.
+server with debug mode enabled. It is for local development only and must not
+be used in production. Gunicorn is declared as a dependency, but production
+serving has not yet been implemented or deployed. FastAPI is not used by the
+AI engine and is not being added. A production server does not require changing
+the `POST /generate` route or the JSON contract used by the Go backend.
 
-Implementation steps:
+Remaining implementation and verification steps:
 
 1. Keep the Gunicorn dependency in `pyproject.toml` and the resolved version in
    `uv.lock`.
-2. Keep `app.run` available only for local development, with debug mode off by
-   default; production must not start through `app.run`.
+2. Ensure production does not start through `app.run` or enable Flask debug
+   mode.
 3. Start the production service from the `ai_engine` directory with:
 
    ```powershell
@@ -92,9 +108,6 @@ Implementation steps:
 5. Keep `GEMINI_API_KEY` in the runtime environment (or a local, uncommitted
    `.env` file). Do not enable Flask debug mode in production.
 
-This is a plan only. The Gunicorn dependency has been declared, but production
-serving and the default `app.run` behavior have not yet been changed.
-
 ## Development process
 
 The recent work followed small, reviewable steps: record the move to uv,
@@ -106,6 +119,9 @@ responses for invalid input and service errors.
 For future changes, keep the Python dependency declaration and lockfile in
 sync, check the Go/Python JSON contract when changing the endpoint, and verify
 the service starts and handles both valid and invalid requests before merging.
+Also check that the Go client handles non-success HTTP statuses explicitly,
+and verify SMS-length requirements in code rather than relying on prompt
+instructions alone.
 
 ## Verification checklist
 
@@ -115,6 +131,8 @@ Before every merge, confirm that:
 - `uv run python main.py` starts the local Flask service.
 - A valid `POST /generate` request returns the expected JSON `reply` field.
 - Invalid input and upstream Gemini failures keep their documented status codes.
-- The Go backend can reach the engine and the conversation database updates
-  correctly.
+- The Go backend can reach the engine and distinguishes successful responses
+  from AI service errors.
+- Conversation persistence is verified once the handler is wired to the
+  conversation repository; it is not implemented in the current request flow.
 
