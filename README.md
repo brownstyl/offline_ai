@@ -181,12 +181,6 @@ offline_ai/
 
 ---
 
-## Monetization Direction (Post-MVP, Not Yet Built)
-
-Explored but intentionally deferred for the mentor demo: individual per-message airtime billing has poor unit economics once telecom and Africa's Talking cuts are applied. The more promising direction is a **B2B sponsorship model** — businesses pay a flat fee for branded keyword access (e.g., a pharmacy sponsoring "HEALTH" queries), avoiding the telecom revenue-split problem entirely. This is a business decision for after the MVP is demoed, not a current engineering priority.
-
----
-
 ## Team
 
 Built by a 4-person student team as part of the Talent-Nation curriculum, split across backend (Go + Python + database) and frontend (admin dashboard) responsibilities, with shared learning across the whole stack.
